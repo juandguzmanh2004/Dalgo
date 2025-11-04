@@ -1,0 +1,37 @@
+package Punto_1;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Graph {
+    public int n;
+    public int[][] capacity;
+    public List<List<Integer>> adj;
+
+    public Graph(int n) {
+        this.n = n;
+        this.capacity = new int[n][n];
+        this.adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+    }
+
+    public void addEdge(int u, int v, int w) {
+        capacity[u][v] = w;
+        if (!adj.get(u).contains(v)) adj.get(u).add(v);
+        if (!adj.get(v).contains(u)) adj.get(v).add(u); // permitir aristas de regreso en residual
+    }
+
+    public Graph cloneGraph() {
+        Graph g2 = new Graph(this.n);
+        for (int u = 0; u < n; u++) {
+            for (int v : adj.get(u)) {
+                if (capacity[u][v] > 0) {
+                    g2.addEdge(u, v, capacity[u][v]);
+                }
+            }
+        }
+        return g2;
+    }
+}

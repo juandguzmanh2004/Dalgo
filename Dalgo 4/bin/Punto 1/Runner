@@ -1,0 +1,42 @@
+package Punto_1;
+
+public class Runner {
+    public static void runBothAndReport(Graph g, int s, int t, String label) {
+        Graph gFF = g.cloneGraph();
+        Graph gEK = g.cloneGraph();
+
+        int fFF = FordFulkerson.maxFlow(gFF, s, t);
+        int tauFF = FordFulkerson.getOps();
+
+        int fEK = EdmondsKarp.maxFlow(gEK, s, t);
+        int tauEK = EdmondsKarp.getOps();
+
+        System.out.println("\n=== " + label + " ===");
+        System.out.println("(2) Flujo máximo");
+        System.out.println("  • Ford–Fulkerson: " + fFF);
+        System.out.println("  • Edmonds–Karp:   " + fEK);
+        System.out.println("  ✓ Verificación: " + (fFF == fEK ? "OK, coinciden" : "No coinciden"));
+
+        System.out.println("(3) Costos temporales τ (ops)");
+        System.out.println("  • τ_b-F-F = " + tauFF);
+        System.out.println("  • τ_E-K   = " + tauEK);
+    }
+
+    public static void printCapacities(Graph g, int[][] PETERSEN) {
+        for (int[] e : PETERSEN) {
+            int u = e[0], v = e[1];
+            if (u < g.n && v < g.n)
+                System.out.println("  " + u + " -> " + v + "  (" + g.capacity[u][v] + ")");
+        }
+        // Extras (no-PETERSEN) con capacidad > 0
+        for (int u = 0; u < g.n; u++) {
+            for (int v : g.adj.get(u)) {
+                boolean inP = false;
+                for (int[] e : PETERSEN) if (e[0] == u && e[1] == v) { inP = true; break; }
+                if (!inP && g.capacity[u][v] > 0) {
+                    System.out.println("  " + u + " -> " + v + "  (" + g.capacity[u][v] + ")  [extra]");
+                }
+            }
+        }
+    }
+}

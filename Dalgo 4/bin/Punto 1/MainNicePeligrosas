@@ -1,0 +1,46 @@
+package Punto_1;
+
+import java.util.*;
+
+public class MainNicePeligrosas {
+
+    static int[][] PETERSEN = {
+        {0,1},{1,2},{2,3},{3,4},{4,0},
+        {0,5},{1,6},{2,7},{3,8},{4,9},
+        {5,7},{7,9},{9,6},{6,8},{8,5}
+    };
+
+    static Graph generateNiceDangerous(Random rnd) {
+        Graph g = new Graph(10);
+        List<Integer> idx = new ArrayList<>();
+        for (int i = 0; i < PETERSEN.length; i++) idx.add(i);
+        Collections.shuffle(idx, rnd);
+
+        Set<Integer> grandes = new HashSet<>(idx.subList(0, 7));
+        Set<Integer> pequenas = new HashSet<>(idx.subList(7, 9));
+
+        for (int i = 0; i < PETERSEN.length; i++) {
+            int u = PETERSEN[i][0], v = PETERSEN[i][1];
+            int w;
+            if (grandes.contains(i)) w = 1000 + rnd.nextInt(9001);
+            else if (pequenas.contains(i)) w = 1 + rnd.nextInt(5);
+            else w = 10 + rnd.nextInt(90);
+            g.addEdge(u, v, w);
+        }
+        return g;
+    }
+
+    public static void main(String[] args) {
+        Random rnd = new Random(10L);
+        Graph g1 = generateNiceDangerous(rnd);
+        Graph g2 = generateNiceDangerous(rnd);
+
+        System.out.println("=== RED 1 (NICE PELIGROSA) ===");
+        Runner.printCapacities(g1, PETERSEN);
+        Runner.runBothAndReport(g1, 0, 9, "Red 1 (Nice peligrosa)");
+
+        System.out.println("\n=== RED 2 (NICE PELIGROSA) ===");
+        Runner.printCapacities(g2, PETERSEN);
+        Runner.runBothAndReport(g2, 0, 9, "Red 2 (Nice peligrosa)");
+    }
+}

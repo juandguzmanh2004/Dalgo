@@ -1,0 +1,87 @@
+package Punto_1;
+
+import java.util.*;
+
+public class MainNoNiceII {
+
+    static int[][] PETERSEN = {
+        {0,1},{1,2},{2,3},{3,4},{4,0},
+        {0,5},{1,6},{2,7},{3,8},{4,9},
+        {5,7},{7,9},{9,6},{6,8},{8,5}
+    };
+
+    static Graph generateNoNiceII(Random rnd) {
+        Graph g = new Graph(10);
+        for (int[] e : PETERSEN) {
+            g.addEdge(e[0], e[1], 10 + rnd.nextInt(81));
+        }
+        // Dos pares antiparalelos
+        g.addEdge(0, 1, 40 + rnd.nextInt(60));  // ya existe 0->1
+        g.addEdge(1, 0, 10 + rnd.nextInt(50));  // antiparalela
+
+        g.addEdge(3, 4, 30 + rnd.nextInt(60));  // ya existe 3->4
+        g.addEdge(4, 3, 5 + rnd.nextInt(30));   // antiparalela
+        return g;
+    }
+
+    static Graph convertToNiceEquivalent(Graph g) {
+        // Encontrar pares antiparalelos (a,b) con a<b
+        Set<String> pairs = new HashSet<>();
+        for (int u = 0; u < g.n; u++) {
+            for (int v : g.adj.get(u)) {
+                if (g.capacity[u][v] > 0 && g.capacity[v][u] > 0) {
+                    int a = Math.min(u, v), b = Math.max(u, v);
+                    pairs.add(a + "#" + b);
+                }
+            }
+        }
+        int extra = pairs.size();
+        Graph ng = new Graph(g.n + extra);
+        int nextMid = g.n;
+        Map<String, Integer> midOf = new HashMap<>();
+        for (String p : pairs) midOf.put(p, nextMid++);
+
+        // Copiar todas menos la dirección que partimos (b->a)
+        for (int u = 0; u < g.n; u++) {
+            for (int v : g.adj.get(u)) {
+                int cap = g.capacity[u][v];
+                if (cap <= 0) continue;
+                int a = Math.min(u, v), b = Math.max(u, v);
+                String key = a + "#" + b;
+                if (pairs.contains(key) && u == b && v == a) {
+                    // omitir b->a (se sustituye por b->mid->a)
+                    continue;
+                }
+                ng.addEdge(u, v, cap);
+            }
+        }
+        // Añadir b->mid->a
+        for (String key : pairs) {
+            String[] sp = key.split("#");
+            int a = Integer.parseInt(sp[0]), b = Integer.parseInt(sp[1]);
+            int mid = midOf.get(key);
+            int capBA = g.capacity[b][a];  // la que eliminamos
+            ng.addEdge(b, mid, capBA);
+            ng.addEdge(mid, a, capBA);
+        }
+        return ng;
+    }
+
+    public static void main(String[] args) {
+        Random rnd = new Random(3L);
+
+        Graph g1 = generateNoNiceII(rnd);
+        System.out.println("### RED 1 original (antiparalelas) ###");
+        Runner.printCapacities(g1, PETERSEN);
+
+        Graph g2 = generateNoNiceII(rnd);
+        System.out.println("\n### RED 2 original (antiparalelas) ###");
+        Runner.printCapacities(g2, PETERSEN);
+
+        Graph nice1 = convertToNiceEquivalent(g1);
+        Graph nice2 = convertToNiceEquivalent(g2);
+
+        Runner.runBothAndReport(nice1, 0, 9, "Red 1 convertida a nice");
+        Runner.runBothAndReport(nice2, 0, 9, "Red 2 convertida a nice");
+    }
+}

@@ -1,0 +1,42 @@
+package Punto_1;
+
+public class FordFulkerson {
+
+    private static int ops = 0;
+
+    private static int dfs(Graph g, int u, int t, int flow, boolean[] visited) {
+        if (u == t) return flow;
+        visited[u] = true;
+
+        for (int v : g.adj.get(u)) {
+            ops++;
+            if (!visited[v] && g.capacity[u][v] > 0) {
+                int nextFlow = dfs(g, v, t, Math.min(flow, g.capacity[u][v]), visited);
+                if (nextFlow > 0) {
+                    g.capacity[u][v] -= nextFlow;
+                    g.capacity[v][u] += nextFlow;
+                    return nextFlow;
+                }
+            }
+        }
+        return 0;
+    }
+
+    public static int maxFlow(Graph g, int s, int t) {
+        ops = 0;
+        int totalFlow = 0;
+
+        while (true) {
+            boolean[] visited = new boolean[g.n];
+            int newFlow = dfs(g, s, t, Integer.MAX_VALUE, visited);
+            ops++;
+            if (newFlow == 0) break;
+            totalFlow += newFlow;
+        }
+        return totalFlow;
+    }
+
+    public static int getOps() {
+        return ops;
+    }
+}

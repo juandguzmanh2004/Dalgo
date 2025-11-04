@@ -1,0 +1,92 @@
+package Punto_1;
+
+import java.util.*;
+
+public class MainNoNiceIII {
+
+    static int[][] PETERSEN = {
+        {0,1},{1,2},{2,3},{3,4},{4,0},
+        {0,5},{1,6},{2,7},{3,8},{4,9},
+        {5,7},{7,9},{9,6},{6,8},{8,5}
+    };
+
+    static Graph generateNoNiceIII(Random rnd) {
+        Graph g = new Graph(10);
+        // Base 1..1000
+        for (int[] e : PETERSEN) {
+            g.addEdge(e[0], e[1], 1 + rnd.nextInt(1000));
+        }
+        // 3 pares antiparalelos
+        List<int[]> edges = new ArrayList<>();
+        edges.addAll(Arrays.asList(PETERSEN));
+        Collections.shuffle(edges, rnd);
+        for (int i = 0; i < 3; i++) {
+            int u = edges.get(i)[0], v = edges.get(i)[1];
+            g.addEdge(v, u, 50 + rnd.nextInt(351));  // reversa
+        }
+        // δ⁺(σ) > 0: entradas a source=0
+        g.addEdge(1, 0, 350 + rnd.nextInt(300));
+        g.addEdge(2, 0, 350 + rnd.nextInt(300));
+        // δ⁻(τ) > 0: salidas desde sink=9
+        g.addEdge(9, 3, 350 + rnd.nextInt(300));
+        g.addEdge(9, 4, 350 + rnd.nextInt(300));
+        return g;
+    }
+
+    static Graph convertToNiceEquivalent(Graph g) {
+        Set<String> pairs = new HashSet<>();
+        for (int u = 0; u < g.n; u++) {
+            for (int v : g.adj.get(u)) {
+                if (g.capacity[u][v] > 0 && g.capacity[v][u] > 0) {
+                    int a = Math.min(u, v), b = Math.max(u, v);
+                    pairs.add(a + "#" + b);
+                }
+            }
+        }
+        int extra = pairs.size();
+        Graph ng = new Graph(g.n + extra);
+        int nextMid = g.n;
+        Map<String, Integer> midOf = new HashMap<>();
+        for (String p : pairs) midOf.put(p, nextMid++);
+
+        for (int u = 0; u < g.n; u++) {
+            for (int v : g.adj.get(u)) {
+                int cap = g.capacity[u][v];
+                if (cap <= 0) continue;
+                int a = Math.min(u, v), b = Math.max(u, v);
+                String key = a + "#" + b;
+                if (pairs.contains(key) && u == b && v == a) {
+                    continue; // omitimos b->a; la reemplazamos
+                }
+                ng.addEdge(u, v, cap);
+            }
+        }
+        for (String key : pairs) {
+            String[] sp = key.split("#");
+            int a = Integer.parseInt(sp[0]), b = Integer.parseInt(sp[1]);
+            int mid = midOf.get(key);
+            int capBA = g.capacity[b][a];
+            ng.addEdge(b, mid, capBA);
+            ng.addEdge(mid, a, capBA);
+        }
+        return ng;
+    }
+
+    public static void main(String[] args) {
+        Random rnd = new Random(21L);
+
+        Graph g1 = generateNoNiceIII(rnd);
+        System.out.println("=== Red 1 (original no-nice III) ===");
+        Runner.printCapacities(g1, PETERSEN);
+
+        Graph g2 = generateNoNiceIII(rnd);
+        System.out.println("\n=== Red 2 (original no-nice III) ===");
+        Runner.printCapacities(g2, PETERSEN);
+
+        Graph nice1 = convertToNiceEquivalent(g1);
+        Graph nice2 = convertToNiceEquivalent(g2);
+
+        Runner.runBothAndReport(nice1, 0, 9, "Red 1 convertida a nice");
+        Runner.runBothAndReport(nice2, 0, 9, "Red 2 convertida a nice");
+    }
+}
